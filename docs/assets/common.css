@@ -1,0 +1,158 @@
+/* EMC common.css — โทเคนสี และชิ้นส่วนที่ใช้ร่วมกันทั้งหน้าคลังและหน้าอ่าน
+   ทุกชื่อขึ้นต้นด้วย --emc- หรือ .emc- เพื่อไม่ชนกับสไตล์ของหน้าเดิม */
+
+:root {
+  --emc-bar-h: 44px;
+  --emc-inset-top: env(safe-area-inset-top, 0px);
+  --emc-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --emc-chrome: #151b20;
+  --emc-chrome-ink: #e9eff2;
+  --emc-chrome-muted: #9fb0ba;
+  --emc-chrome-accent: #f0a674;
+  --emc-progress: #d9803f;
+
+  --emc-bg: #f3f4f1;
+  --emc-surface: #ffffff;
+  --emc-ink: #12171c;
+  --emc-ink-2: #414c53;
+  --emc-muted: #5f6b72;
+  --emc-line: #d5dad6;
+  --emc-line-soft: #e4e8e4;
+  --emc-hover: rgba(18, 23, 28, 0.05);
+  --emc-accent: #a4501a;
+  --emc-on-accent: #ffffff;
+  --emc-scrim: rgba(10, 14, 17, 0.5);
+  --emc-shadow: 0 -8px 32px rgba(10, 14, 17, 0.18);
+  --emc-good: #0a7d0a;
+
+  --emc-ui: "IBM Plex Sans Thai", "Sukhumvit Set", "Thonburi", system-ui, -apple-system, sans-serif;
+  --emc-prose: "EMC Looped";
+  --emc-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --emc-bg: #0f1417;
+    --emc-surface: #182026;
+    --emc-ink: #e6ecef;
+    --emc-ink-2: #aab6bd;
+    --emc-muted: #8996a0;
+    --emc-line: #2a353d;
+    --emc-line-soft: #1e2930;
+    --emc-hover: rgba(255, 255, 255, 0.06);
+    --emc-accent: #d9803f;
+    --emc-on-accent: #0f1417;
+    --emc-scrim: rgba(0, 0, 0, 0.62);
+    --emc-shadow: 0 -8px 32px rgba(0, 0, 0, 0.5);
+    --emc-good: #3cc254;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --emc-bg: #0f1417;
+  --emc-surface: #182026;
+  --emc-ink: #e6ecef;
+  --emc-ink-2: #aab6bd;
+  --emc-muted: #8996a0;
+  --emc-line: #2a353d;
+  --emc-line-soft: #1e2930;
+  --emc-hover: rgba(255, 255, 255, 0.06);
+  --emc-accent: #d9803f;
+  --emc-on-accent: #0f1417;
+  --emc-scrim: rgba(0, 0, 0, 0.62);
+  --emc-shadow: 0 -8px 32px rgba(0, 0, 0, 0.5);
+  --emc-good: #3cc254;
+  color-scheme: dark;
+}
+:root[data-emc-font="sans"] { --emc-prose: "EMC Sans"; }
+
+/* ---------- แถบสถานะ (บังส่วนใต้ status bar ให้ตัวอักษรขาวของ iOS อ่านออกเสมอ) ---------- */
+.emc-status {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 2147483001;
+  height: var(--emc-inset-top); background: var(--emc-chrome);
+}
+
+/* ---------- ปุ่มไอคอน ---------- */
+.emc-btn {
+  display: inline-grid; place-items: center; flex: none;
+  min-width: 44px; height: 44px; padding: 0; margin: 0;
+  border: 0; border-radius: 10px; background: transparent; color: inherit;
+  font: 600 16px/1 var(--emc-ui); letter-spacing: 0;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.emc-btn svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.emc-btn:active { background: rgba(255, 255, 255, 0.12); }
+.emc-btn:focus-visible, .emc-x:focus-visible, .emc-seg button:focus-visible, .emc-tocitem:focus-visible, .emc-act:focus-visible {
+  outline: 2px solid var(--emc-accent); outline-offset: 2px;
+}
+
+/* ---------- แผ่นล่าง (bottom sheet) ---------- */
+.emc-scrim {
+  position: fixed; inset: 0; z-index: 2147483200; background: var(--emc-scrim);
+  opacity: 0; pointer-events: none; transition: opacity .22s ease; touch-action: none;
+}
+.emc-scrim.on { opacity: 1; pointer-events: auto; }
+.emc-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483201;
+  max-height: 82vh; max-height: min(82dvh, 720px);
+  margin: 0 auto; max-width: 640px;
+  display: flex; flex-direction: column;
+  background: var(--emc-surface); color: var(--emc-ink);
+  border-radius: 18px 18px 0 0; box-shadow: var(--emc-shadow);
+  font: 400 16px/1.6 var(--emc-ui); letter-spacing: 0;
+  transform: translateY(105%); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+  overscroll-behavior: contain;
+}
+.emc-sheet.on { transform: translateY(0); }
+.emc-grab { flex: none; width: 40px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--emc-line); }
+.emc-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 20px; touch-action: none; }
+.emc-sheet-head h2 { margin: 0; font: 700 20px/1.4 var(--emc-ui); color: var(--emc-ink); }
+.emc-x { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: transparent; color: var(--emc-ink-2); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.emc-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.emc-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 20px calc(24px + var(--emc-inset-bottom)); }
+
+/* หัวข้อย่อยและแถวในแผ่นตั้งค่า */
+.emc-sec { padding: 14px 0 6px; }
+.emc-sec + .emc-sec { border-top: 1px solid var(--emc-line-soft); }
+.emc-sec-k { margin: 0 0 10px; font: 600 14px/1.4 var(--emc-ui); color: var(--emc-muted); }
+.emc-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--emc-bg); }
+.emc-seg button {
+  min-height: 44px; padding: 6px 4px; border: 0; border-radius: 9px; background: transparent; color: var(--emc-ink-2);
+  font: 500 16px/1.3 var(--emc-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.emc-seg button[aria-pressed="true"] { background: var(--emc-surface); color: var(--emc-ink); font-weight: 700; box-shadow: 0 1px 3px rgba(10, 14, 17, 0.22), 0 0 0 1px var(--emc-line); }
+.emc-seg .f-looped { font-family: "EMC Looped", var(--emc-ui); }
+.emc-seg .f-sans { font-family: "EMC Sans", var(--emc-ui); }
+.emc-seg small { display: block; font: 400 12px/1.3 var(--emc-ui); color: var(--emc-muted); }
+.emc-prev { margin: 12px 0 2px; padding: 12px 14px; border-radius: 12px; background: var(--emc-bg); color: var(--emc-ink); font-family: var(--emc-prose), var(--emc-ui); font-size: calc(17.5px * var(--emc-user, 1)); line-height: 1.75; }
+.emc-act { display: block; width: 100%; min-height: 48px; margin: 6px 0; padding: 10px 14px; border: 1px solid var(--emc-line); border-radius: 12px; background: transparent; color: var(--emc-ink); font: 500 16px/1.4 var(--emc-ui); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.emc-act.danger { color: #c0392b; }
+:root[data-theme="dark"] .emc-act.danger { color: #ff8577; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .emc-act.danger { color: #ff8577; } }
+.emc-about { margin: 14px 0 0; font: 400 13px/1.7 var(--emc-mono); color: var(--emc-muted); }
+
+/* สารบัญ */
+.emc-toclist { list-style: none; margin: 0; padding: 0; }
+.emc-toclist li + li { border-top: 1px solid var(--emc-line-soft); }
+.emc-tocitem { display: grid; grid-template-columns: 30px 1fr; align-items: baseline; gap: 6px; width: 100%; min-height: 52px; padding: 12px 4px; border: 0; background: transparent; color: var(--emc-ink); text-align: left; font: 500 17px/1.5 var(--emc-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.emc-tocitem .n { font: 500 14px/1.5 var(--emc-mono); color: var(--emc-muted); }
+.emc-tocitem.cur { color: var(--emc-accent); font-weight: 700; }
+.emc-tocitem.cur .n { color: var(--emc-accent); }
+
+/* ป้ายแจ้งสั้น ๆ (toast) */
+.emc-toast {
+  position: fixed; left: 12px; right: 12px; margin: 0 auto; bottom: calc(18px + var(--emc-inset-bottom)); z-index: 2147483300;
+  display: flex; align-items: center; gap: 4px; width: max-content; max-width: calc(100% - 24px);
+  padding: 4px 6px 4px 16px; border-radius: 14px; background: var(--emc-chrome); color: var(--emc-chrome-ink);
+  font: 500 15px/1.4 var(--emc-ui); letter-spacing: 0; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+}
+.emc-toast.on { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.emc-toast span { padding: 8px 0; }
+.emc-toast button { min-height: 44px; padding: 0 12px; white-space: nowrap; border: 0; background: transparent; color: var(--emc-chrome-accent); font: 700 15px/1 var(--emc-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+html.emc-lock, html.emc-lock body { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .emc-scrim, .emc-sheet, .emc-toast { transition: none; }
+}

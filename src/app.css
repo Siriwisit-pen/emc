@@ -1,0 +1,107 @@
+/* EMC app.css — หน้าคลัง (หน้าแรกของแอป) */
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--emc-bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body.lib {
+  margin: 0; background: var(--emc-bg); color: var(--emc-ink);
+  font: 400 17px/1.6 var(--emc-ui); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+.lib-wrap {
+  max-width: 640px; margin: 0 auto;
+  padding: calc(var(--emc-inset-top) + 14px) max(20px, env(safe-area-inset-right)) calc(36px + var(--emc-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+.lib-wrap a { color: inherit; }
+:focus-visible { outline: 2px solid var(--emc-accent); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- หัวหน้า ---------- */
+.lib-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.lib-eyebrow { font: 500 12.5px/1.5 var(--emc-mono); letter-spacing: 0.02em; color: var(--emc-muted); }
+.lib-gear {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 22px;
+  background: transparent; color: var(--emc-ink-2); cursor: pointer; touch-action: manipulation;
+}
+.lib-gear svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lib-gear:active { background: var(--emc-hover); }
+.lib-head h1 { margin: 2px 0 0; font: 700 40px/1.15 var(--emc-ui); color: var(--emc-ink); }
+.lib-sub { margin: 8px 0 0; max-width: 34ch; font: 400 17px/1.7 "EMC Looped", var(--emc-ui); color: var(--emc-ink-2); }
+:root[data-emc-font="sans"] .lib-sub { font-family: "EMC Sans", var(--emc-ui); }
+
+/* ---------- ติดตั้งแอป ---------- */
+.hint {
+  position: relative; display: grid; grid-template-columns: 28px 1fr 44px; gap: 10px; align-items: start;
+  margin-top: 22px; padding: 14px 4px 14px 16px; border: 1px solid var(--emc-line); border-radius: 14px; background: var(--emc-surface);
+  font: 400 15px/1.65 "EMC Looped", var(--emc-ui);
+}
+.hint[hidden] { display: none; }
+.hint svg { width: 24px; height: 24px; margin-top: 2px; fill: none; stroke: var(--emc-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hint b { font-family: var(--emc-ui); font-weight: 700; }
+.hint button { width: 44px; height: 44px; margin-top: -8px; border: 0; background: transparent; color: var(--emc-muted); cursor: pointer; }
+.hint button svg { width: 18px; height: 18px; margin: 0; stroke: currentColor; }
+.hint .share { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .1em; vertical-align: -0.2em; }
+
+/* ---------- การ์ดอ่านต่อ ---------- */
+.cont {
+  position: relative; display: block; margin-top: 22px; padding: 18px 44px 16px 18px; border: 1px solid var(--emc-line); border-radius: 18px;
+  background: var(--emc-chrome); color: var(--emc-chrome-ink); text-decoration: none;
+}
+.cont[hidden] { display: none; }
+.cont:active { filter: brightness(1.15); }
+.cont > span { display: block; }
+.cont-k { font: 600 13px/1.4 var(--emc-ui); color: var(--emc-chrome-accent); }
+.cont-t { margin-top: 2px; font: 700 21px/1.4 var(--emc-ui); color: #fff; }
+.cont-c { margin-top: 4px; font: 400 15px/1.6 var(--emc-ui); color: var(--emc-chrome-muted); }
+.cont-bar { height: 4px; margin-top: 14px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.cont-bar i { display: block; height: 100%; border-radius: 2px; background: var(--emc-progress); }
+.cont-m { margin-top: 8px; font: 500 13.5px/1.5 var(--emc-ui); color: var(--emc-chrome-muted); }
+.cont-go { position: absolute; right: 16px; top: 50%; width: 12px; height: 20px; margin-top: -10px; }
+.cont-go svg { width: 12px; height: 20px; fill: none; stroke: var(--emc-chrome-muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- ค้นหา ---------- */
+.search { position: relative; margin-top: 22px; }
+.search svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; margin-top: -9px; fill: none; stroke: var(--emc-muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.search input {
+  width: 100%; height: 48px; padding: 0 14px 0 42px; border: 1px solid var(--emc-line); border-radius: 12px;
+  background: var(--emc-surface); color: var(--emc-ink); font: 400 17px/1.4 var(--emc-ui); -webkit-appearance: none; appearance: none;
+}
+.search input::placeholder { color: var(--emc-muted); }
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+/* ---------- หมวดและรายการ ---------- */
+.cat { margin-top: 30px; }
+.cat[hidden] { display: none; }
+.cat h2 { margin: 0; font: 700 21px/1.4 var(--emc-ui); color: var(--emc-ink); }
+.cat-blurb { margin: 2px 0 0; font: 400 14.5px/1.6 var(--emc-ui); color: var(--emc-muted); }
+.list { list-style: none; margin: 12px 0 0; padding: 0; overflow: hidden; border: 1px solid var(--emc-line); border-radius: 16px; background: var(--emc-surface); }
+.row[hidden] { display: none; }
+.row + .row { border-top: 1px solid var(--emc-line-soft); }
+.row-a { display: grid; grid-template-columns: 24px minmax(0, 1fr) 30px; gap: 12px; align-items: start; padding: 15px 14px 14px 16px; text-decoration: none; color: inherit; }
+.list.no-n .row-a { grid-template-columns: minmax(0, 1fr) 30px; }
+.list.no-n .row-n { display: none; }
+.row-a:active { background: var(--emc-hover); }
+.row-n { padding-top: 3px; font: 500 15px/1.5 var(--emc-mono); color: var(--emc-muted); }
+.row-main { display: block; min-width: 0; }
+.row-t { display: block; font: 600 18px/1.45 var(--emc-ui); color: var(--emc-ink); text-wrap: balance; }
+.row-d { display: block; margin-top: 3px; font: 400 15.5px/1.7 "EMC Looped", var(--emc-ui); color: var(--emc-ink-2); }
+:root[data-emc-font="sans"] .row-d { font-family: "EMC Sans", var(--emc-ui); }
+.row-m { display: block; margin-top: 6px; font: 500 13.5px/1.5 var(--emc-ui); color: var(--emc-muted); }
+.row-ring { display: block; width: 30px; height: 30px; margin-top: 6px; }
+.row-ring svg { display: block; width: 30px; height: 30px; }
+.row-ring circle { fill: none; stroke-width: 3; }
+.row-ring .bg { stroke: var(--emc-line); }
+.row-ring .fg { stroke: var(--emc-accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.row-ring .ck { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.row-ring .fill { fill: var(--emc-good); stroke: none; opacity: 0; }
+.row.is-read .row-ring .bg, .row.is-read .row-ring .fg { opacity: 0; }
+.row.is-read .row-ring .ck, .row.is-read .row-ring .fill { opacity: 1; }
+.row:not(.is-progress):not(.is-read) .row-ring .fg { opacity: 0; }
+.row-go { display: none; }
+
+.empty { display: none; margin: 28px 0 0; color: var(--emc-muted); font: 400 15.5px/1.7 var(--emc-ui); }
+.empty.show { display: block; }
+
+.lib-foot { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--emc-line-soft); font: 400 13px/1.8 var(--emc-mono); color: var(--emc-muted); }
+.lib-foot a { color: var(--emc-ink-2); }

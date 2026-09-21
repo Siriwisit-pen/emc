@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="th" data-emc-base="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EMC">
+<meta name="theme-color" content="#151b20">
+<meta name="emc-build" content="13eb4ae6|2026-09-21">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/splash-1284x2778-dark.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash/splash-1284x2778-light.png">
+<script>(function(){var h=document.documentElement;try{var s=JSON.parse(localStorage.getItem('emc:settings')||'{}'),z=[0.9,1,1.12,1.25];if(s.theme==='light'||s.theme==='dark')h.setAttribute('data-theme',s.theme);h.setAttribute('data-emc-font',s.font==='sans'?'sans':'looped');h.style.setProperty('--emc-user',String(z[typeof s.size==='number'&&z[s.size]?s.size:1]));}catch(e){h.setAttribute('data-emc-font','looped');}})();</script>
+<link rel="preload" href="./fonts/ibm-plex-sans-thai-looped-thai-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/ibm-plex-sans-thai-looped-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/ibm-plex-sans-thai-thai-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/ibm-plex-sans-thai-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/fonts.css">
+<link rel="stylesheet" href="./assets/common.css">
+<title>EMC · อ่านประกอบวิทยานิพนธ์</title>
+<meta name="description" content="อ่านประกอบวิทยานิพนธ์เรื่อง common-mode noise ในหม้อแปลง flyback">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="lib">
+<div class="emc-status" aria-hidden="true"></div>
+<div class="lib-wrap">
+  <header class="lib-head">
+    <div class="lib-top">
+      <span class="lib-eyebrow">conducted EMI · 150 kHz – 30 MHz</span>
+      <button class="lib-gear" id="btn-settings" type="button" aria-label="ตั้งค่าการอ่าน"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <h1>EMC</h1>
+    <p class="lib-sub">Common-mode EMI ในหม้อแปลง flyback เมื่อเปลี่ยนจาก Si เป็น GaN</p>
+  </header>
+
+  <div class="hint" id="install-hint" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
+    <p style="margin:0"><b>ติดตั้งเป็นแอป</b> แตะปุ่มแชร์ <svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> ที่แถบล่างของ Safari แล้วเลือก &ldquo;เพิ่มไปยังหน้าจอโฮม&rdquo; จะเปิดเต็มจอและอ่านออฟไลน์ได้</p>
+    <button type="button" aria-label="ปิดคำแนะนำ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <a class="cont" id="continue" href="#" hidden>
+    <span class="cont-k"></span>
+    <span class="cont-t"></span>
+    <span class="cont-c"></span>
+    <span class="cont-bar"><i></i></span>
+    <span class="cont-m"></span>
+    <span class="cont-go" aria-hidden="true"><svg viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg></span>
+  </a>
+
+  <div class="search" role="search">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+    <input id="q" type="search" placeholder="ค้นหาชื่อเรื่องหรือคำสำคัญ" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="ค้นหาในทุกหน้า">
+  </div>
+
+  <main>
+  <section class="cat" id="cat-basics">
+    <h2>พื้นฐาน</h2><p class="cat-blurb">อ่านก่อน เพื่อให้เห็นภาพว่า EMI เกิดอย่างไร และทำไม GaN ทำให้ปัญหาเปลี่ยนไป</p>
+    <ul class="list">
+      <li class="row" data-slug="emi-explainer" data-search="emi noise ใน switching power supply เลือกโหมด common-mode หรือ differential-mode แล้วไล่ดูทีละแท็บ วงจรจะไฮไลต์จุดที่เกิด noise และจุดที่หักล้างได้ โต้ตอบได้ cm dm flyback llc"><a class="row-a" href="p/emi-explainer/"><span class="row-n" aria-hidden="true">1</span><span class="row-main"><span class="row-t">EMI Noise ใน Switching Power Supply</span><span class="row-d">เลือกโหมด Common-Mode หรือ Differential-Mode แล้วไล่ดูทีละแท็บ วงจรจะไฮไลต์จุดที่เกิด noise และจุดที่หักล้างได้</span><span class="row-m">โต้ตอบได้ · ราว 2 นาที</span></span><span class="row-ring" aria-hidden="true"><svg viewBox="0 0 30 30"><circle class="fill" cx="15" cy="15" r="13"/><circle class="bg" cx="15" cy="15" r="12" /><circle class="fg" cx="15" cy="15" r="12" pathLength="100" stroke-dasharray="0 100"/><path class="ck" d="M9.5 15.5l3.7 3.7 7.3-7.6"/></svg></span></a></li>
+      <li class="row" data-slug="emi-emc-study-guide" data-search="คู่มือ emi/emc ตัวแปลงไฟฟ้ากำลัง ตั้งแต่ emi คืออะไร ทำไมสวิตช์เร็วทำให้แย่ลง มาตรฐานและการวัด ไปจนถึงการสร้างแบบจำลองและวิธีลดแบบคลาสสิก คู่มือยาว emi emc มาตรฐาน การวัด"><a class="row-a" href="p/emi-emc-study-guide/"><span class="row-n" aria-hidden="true">2</span><span class="row-main"><span class="row-t">คู่มือ EMI/EMC ตัวแปลงไฟฟ้ากำลัง</span><span class="row-d">ตั้งแต่ EMI คืออะไร ทำไมสวิตช์เร็วทำให้แย่ลง มาตรฐานและการวัด ไปจนถึงการสร้างแบบจำลองและวิธีลดแบบคลาสสิก</span><span class="row-m">คู่มือยาว · ราว 88 นาที</span></span><span class="row-ring" aria-hidden="true"><svg viewBox="0 0 30 30"><circle class="fill" cx="15" cy="15" r="13"/><circle class="bg" cx="15" cy="15" r="12" /><circle class="fg" cx="15" cy="15" r="12" pathLength="100" stroke-dasharray="0 100"/><path class="ck" d="M9.5 15.5l3.7 3.7 7.3-7.6"/></svg></span></a></li>
+      <li class="row" data-slug="cm-noise-field-guide" data-search="cm noise field guide common-mode noise ทั้งระบบ: เกิดอย่างไร 4 กลุ่มเทคนิคที่ใช้ลด ต้นทุนเทียบประสิทธิภาพของ 14 เทคนิคย่อย และ 23 ปีของการพัฒนา ภาพรวมเทคนิค cm balance winding วรรณกรรม"><a class="row-a" href="p/cm-noise-field-guide/"><span class="row-n" aria-hidden="true">3</span><span class="row-main"><span class="row-t">CM Noise Field Guide</span><span class="row-d">Common-mode noise ทั้งระบบ: เกิดอย่างไร 4 กลุ่มเทคนิคที่ใช้ลด ต้นทุนเทียบประสิทธิภาพของ 14 เทคนิคย่อย และ 23 ปีของการพัฒนา</span><span class="row-m">ภาพรวมเทคนิค · ราว 5 นาที</span></span><span class="row-ring" aria-hidden="true"><svg viewBox="0 0 30 30"><circle class="fill" cx="15" cy="15" r="13"/><circle class="bg" cx="15" cy="15" r="12" /><circle class="fg" cx="15" cy="15" r="12" pathLength="100" stroke-dasharray="0 100"/><path class="ck" d="M9.5 15.5l3.7 3.7 7.3-7.6"/></svg></span></a></li>
+      <li class="row" data-slug="si-sic-gan" data-search="si · sic · gan เทียบสมบัติวัสดุและค่าปรสิตของสารกึ่งตัวนำกำลังสามชนิด อ้างอิงเฉพาะตัวเลขที่ปรากฏในเอกสารวิจัย ตารางเทียบ si sic gan ค่าปรสิต"><a class="row-a" href="p/si-sic-gan/"><span class="row-n" aria-hidden="true">4</span><span class="row-main"><span class="row-t">Si · SiC · GaN</span><span class="row-d">เทียบสมบัติวัสดุและค่าปรสิตของสารกึ่งตัวนำกำลังสามชนิด อ้างอิงเฉพาะตัวเลขที่ปรากฏในเอกสารวิจัย</span><span class="row-m">ตารางเทียบ · ราว 23 นาที</span></span><span class="row-ring" aria-hidden="true"><svg viewBox="0 0 30 30"><circle class="fill" cx="15" cy="15" r="13"/><circle class="bg" cx="15" cy="15" r="12" /><circle class="fg" cx="15" cy="15" r="12" pathLength="100" stroke-dasharray="0 100"/><path class="ck" d="M9.5 15.5l3.7 3.7 7.3-7.6"/></svg></span></a></li>
+    </ul>
+  </section>
+  <section class="cat" id="cat-proposal">
+    <h2>หัวข้อวิทยานิพนธ์</h2><p class="cat-blurb">คำถามวิจัยและเหตุผลที่ต้องทำ</p>
+    <ul class="list no-n">
+      <li class="row" data-slug="thesis-topic" data-search="ทริคหักล้าง emi กับ gan ทริคหักล้างสัญญาณรบกวนในหม้อแปลงจะยังใช้ได้ไหมเมื่อสวิตช์เร็วขึ้น และจะวัดคำตอบอย่างไร ข้อเสนอหัวข้อ balance winding gan คำถามวิจัย"><a class="row-a" href="p/thesis-topic/"><span class="row-n" aria-hidden="true">1</span><span class="row-main"><span class="row-t">ทริคหักล้าง EMI กับ GaN</span><span class="row-d">ทริคหักล้างสัญญาณรบกวนในหม้อแปลงจะยังใช้ได้ไหมเมื่อสวิตช์เร็วขึ้น และจะวัดคำตอบอย่างไร</span><span class="row-m">ข้อเสนอหัวข้อ · ราว 6 นาที</span></span><span class="row-ring" aria-hidden="true"><svg viewBox="0 0 30 30"><circle class="fill" cx="15" cy="15" r="13"/><circle class="bg" cx="15" cy="15" r="12" /><circle class="fg" cx="15" cy="15" r="12" pathLength="100" stroke-dasharray="0 100"/><path class="ck" d="M9.5 15.5l3.7 3.7 7.3-7.6"/></svg></span></a></li>
+    </ul>
+  </section>
+    <p class="empty" id="empty">ไม่พบหน้าที่ตรงกับคำค้น ลองใช้คำสั้นลง หรือค้นเป็นภาษาอังกฤษ</p>
+  </main>
+
+  <footer class="lib-foot">5 หน้า · รุ่น 13eb4ae6 · 21 ก.ย. 2026 · <a href="https://github.com/Siriwisit-pen/emc">GitHub</a></footer>
+</div>
+
+<script type="application/json" id="emc-data">{"pages": [{"slug": "emi-explainer", "title": "EMI Noise ใน Switching Power Supply", "desc": "เลือกโหมด Common-Mode หรือ Differential-Mode แล้วไล่ดูทีละแท็บ วงจรจะไฮไลต์จุดที่เกิด noise และจุดที่หักล้างได้", "mins": 2, "href": "p/emi-explainer/"}, {"slug": "emi-emc-study-guide", "title": "คู่มือ EMI/EMC ตัวแปลงไฟฟ้ากำลัง", "desc": "ตั้งแต่ EMI คืออะไร ทำไมสวิตช์เร็วทำให้แย่ลง มาตรฐานและการวัด ไปจนถึงการสร้างแบบจำลองและวิธีลดแบบคลาสสิก", "mins": 88, "href": "p/emi-emc-study-guide/"}, {"slug": "cm-noise-field-guide", "title": "CM Noise Field Guide", "desc": "Common-mode noise ทั้งระบบ: เกิดอย่างไร 4 กลุ่มเทคนิคที่ใช้ลด ต้นทุนเทียบประสิทธิภาพของ 14 เทคนิคย่อย และ 23 ปีของการพัฒนา", "mins": 5, "href": "p/cm-noise-field-guide/"}, {"slug": "si-sic-gan", "title": "Si · SiC · GaN", "desc": "เทียบสมบัติวัสดุและค่าปรสิตของสารกึ่งตัวนำกำลังสามชนิด อ้างอิงเฉพาะตัวเลขที่ปรากฏในเอกสารวิจัย", "mins": 23, "href": "p/si-sic-gan/"}, {"slug": "thesis-topic", "title": "ทริคหักล้าง EMI กับ GaN", "desc": "ทริคหักล้างสัญญาณรบกวนในหม้อแปลงจะยังใช้ได้ไหมเมื่อสวิตช์เร็วขึ้น และจะวัดคำตอบอย่างไร", "mins": 6, "href": "p/thesis-topic/"}]}</script>
+<script src="assets/common.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

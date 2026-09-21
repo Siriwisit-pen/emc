@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="th" data-emc-base="./">
+<head>
+{{HEAD_COMMON}}
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="lib">
+<div class="emc-status" aria-hidden="true"></div>
+<div class="lib-wrap">
+  <header class="lib-head">
+    <div class="lib-top">
+      <span class="lib-eyebrow">{{EYEBROW}}</span>
+      <button class="lib-gear" id="btn-settings" type="button" aria-label="ตั้งค่าการอ่าน">{{ICON_GEAR}}</button>
+    </div>
+    <h1>{{NAME}}</h1>
+    <p class="lib-sub">{{SUBTITLE}}</p>
+  </header>
+
+  <div class="hint" id="install-hint" hidden>
+    {{ICON_SHARE}}
+    <p style="margin:0"><b>ติดตั้งเป็นแอป</b> แตะปุ่มแชร์ {{ICON_SHARE_INLINE}} ที่แถบล่างของ Safari แล้วเลือก &ldquo;เพิ่มไปยังหน้าจอโฮม&rdquo; จะเปิดเต็มจอและอ่านออฟไลน์ได้</p>
+    <button type="button" aria-label="ปิดคำแนะนำ">{{ICON_CLOSE}}</button>
+  </div>
+
+  <a class="cont" id="continue" href="#" hidden>
+    <span class="cont-k"></span>
+    <span class="cont-t"></span>
+    <span class="cont-c"></span>
+    <span class="cont-bar"><i></i></span>
+    <span class="cont-m"></span>
+    <span class="cont-go" aria-hidden="true"><svg viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg></span>
+  </a>
+
+  <div class="search" role="search">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+    <input id="q" type="search" placeholder="ค้นหาชื่อเรื่องหรือคำสำคัญ" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="ค้นหาในทุกหน้า">
+  </div>
+
+  <main>
+{{SECTIONS}}
+    <p class="empty" id="empty">ไม่พบหน้าที่ตรงกับคำค้น ลองใช้คำสั้นลง หรือค้นเป็นภาษาอังกฤษ</p>
+  </main>
+
+  <footer class="lib-foot">{{COUNT}} หน้า · รุ่น {{BUILD}} · {{BUILD_DATE}} · <a href="{{REPO}}">GitHub</a></footer>
+</div>
+
+<script type="application/json" id="emc-data">{{DATA_JSON}}</script>
+<script src="assets/common.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

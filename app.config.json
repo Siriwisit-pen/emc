@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "EMC",
+    "title": "EMC · อ่านประกอบวิทยานิพนธ์",
+    "subtitle": "Common-mode EMI ในหม้อแปลง flyback เมื่อเปลี่ยนจาก Si เป็น GaN",
+    "eyebrow": "conducted EMI · 150 kHz – 30 MHz",
+    "description": "อ่านประกอบวิทยานิพนธ์เรื่อง common-mode noise ในหม้อแปลง flyback",
+    "repo": "https://github.com/Siriwisit-pen/emc",
+    "chrome": "#151b20"
+  },
+  "_note_pages": "k0 = สัดส่วนขยายฟอนต์ของหน้านั้นให้เนื้อหาได้ราว 17.5px บนมือถือ hide = selector ที่ซ่อนในแอป (ใช้สารบัญของแอปแทน) css = สไตล์เสริมเฉพาะหน้า",
+  "pages": {
+    "emi-explainer": { "k0": 1.28, "hide": ["#themeBtn"] },
+    "emi-emc-study-guide": { "k0": 1.03, "hide": ["nav.toc"] },
+    "cm-noise-field-guide": { "k0": 1.08, "hide": ["nav.toc"] },
+    "si-sic-gan": { "k0": 1.06 },
+    "thesis-topic": { "k0": 1.0 }
+  }
+}

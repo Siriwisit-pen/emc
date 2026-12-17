@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """สร้างแอป EMC (PWA) จากหน้าเว็บที่อยู่ใน ../web
 
-    python build.py            # สร้างทั้งหมดลง docs/
+    python build.py            # สร้างทั้งหมดลง docs/ (ชุดสาธารณะ ไม่มีหน้า private)
     python build.py --check    # ตรวจอินพุตเท่านั้น
+    python build.py --private  # ชุดส่วนตัว: ทุกหน้า จัดเป็นบท ลง docs-private/ (ไม่ขึ้น git)
 
 อ่านรายการหน้าจาก ../web/pages.json และต้นฉบับจาก ../web/src/<หมวด>/
 ห่อแต่ละหน้าด้วยชั้นการอ่าน (แถบบน สารบัญ ตารางเลื่อนได้ ฯลฯ) แล้วสร้างหน้าคลัง
@@ -15,18 +16,22 @@ import json
 import re
 import shutil
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 SRC = ROOT / "src"
 STATIC = ROOT / "static"
-OUT = ROOT / "docs"
+PRIVATE = "--private" in sys.argv
+OUT = ROOT / ("docs-private" if PRIVATE else "docs")
 sys.stdout.reconfigure(encoding="utf-8")
 
 APP_CFG = json.loads((ROOT / "app.config.json").read_text(encoding="utf-8"))
 WEB_CFG = json.loads((WEB / "pages.json").read_text(encoding="utf-8"))
 APP = APP_CFG["app"]
+if PRIVATE:
+    APP["title"] = "EMC ส่วนตัว · เส้นเรื่องและบันทึกทั้งหมด"
 CHROME = APP["chrome"]
 MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
 
@@ -42,13 +47,29 @@ def thai_date(iso):
 
 # ---------------------------------------------------------------- รายการหน้า
 
-cats = WEB_CFG["categories"]
+if PRIVATE:
+    # ชุดส่วนตัว: รวมข้อมูลจาก web/pages.private.json และ app.private.json (ทั้งสองอยู่ใน .gitignore) แล้วจัดเป็นบท
+    for f in (WEB / "pages.private.json", ROOT / "app.private.json"):
+        if not f.is_file():
+            sys.exit(f"ไม่พบ {f.name} ซึ่งเป็นข้อมูลเฉพาะชุดส่วนตัว (ไม่ได้อยู่ใน git)")
+    ov = json.loads((WEB / "pages.private.json").read_text(encoding="utf-8"))
+    by_slug_cfg = {p["slug"]: p for p in WEB_CFG["pages"]}
+    for slug, patch in ov.get("overrides", {}).items():
+        by_slug_cfg[slug].update(patch)
+    WEB_CFG["pages"] += ov.get("pages", [])
+    APP_CFG["pages"].update(json.loads((ROOT / "app.private.json").read_text(encoding="utf-8"))["pages"])
+    cats = ov["chapters"]
+    for p in WEB_CFG["pages"]:
+        if "chapter" in p:
+            p["category"], p["order"] = p["chapter"], p["chapter_order"]
+    pages_in = [p for p in WEB_CFG["pages"] if "chapter" in p]
+else:
+    cats = WEB_CFG["categories"]
+    pages_in = [p for p in WEB_CFG["pages"] if p.get("hub", True) and not p.get("private", False)]
 cat_ids = [c["id"] for c in cats]
 cat_by_id = {c["id"]: c for c in cats}
-pages = sorted(
-    [p for p in WEB_CFG["pages"] if p.get("hub", True)],
-    key=lambda p: (cat_ids.index(p["category"]), p["order"]),
-)
+pages = sorted(pages_in, key=lambda p: (cat_ids.index(p["category"]), p["order"]))
+page_by_slug = {p["slug"]: p for p in pages}
 problems = []
 for p in pages:
     if not (WEB / p["src"]).is_file():
@@ -75,6 +96,9 @@ for f in sorted([*SRC.glob("*"), *STATIC.rglob("*"), ROOT / "build.py", ROOT / "
         h.update(f.name.encode() + b"\0" + f.read_bytes())
 for p in pages:
     h.update((WEB / p["src"]).read_bytes())
+if PRIVATE:
+    for f in (WEB / "pages.private.json", ROOT / "app.private.json"):
+        h.update(f.read_bytes())
 BUILD = h.hexdigest()[:8]
 BUILD_DATE = datetime.date.today().isoformat()
 
@@ -234,6 +258,80 @@ def clean_head(head):
     return head
 
 
+class _Passages(HTMLParser):
+    """แยกเนื้อหาของหน้าเป็นย่อหน้าสั้นๆ พร้อมหัวข้อที่อยู่ใต้ สำหรับค้นหาข้ามหน้า (assets/search.json)"""
+
+    SKIP = {"script", "style", "svg", "template", "noscript", "nav", "title", "head", "button"}
+    BREAK = {
+        "p", "div", "section", "article", "header", "footer", "aside", "main", "li", "ul", "ol", "dl", "dt", "dd",
+        "h1", "h2", "h3", "h4", "h5", "h6", "figure", "figcaption", "pre", "table", "thead", "tbody", "tr",
+        "blockquote", "details", "summary", "br", "hr", "caption",
+    }
+    HEAD = {"h1", "h2", "h3", "h4"}
+    MAXLEN = 1600
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.heads, self.out = [], []
+        self.buf, self.hbuf, self.hcur, self.skip = [], None, -1, 0
+
+    def _flush(self):
+        t = re.sub(r"\s+", " ", "".join(self.buf)).strip(" |")
+        self.buf = []
+        if len(t) < 6:
+            return
+        if self.out and self.out[-1][1] == t:
+            return
+        for i in range(0, len(t), self.MAXLEN):
+            self.out.append([self.hcur, t[i:i + self.MAXLEN]])
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SKIP:
+            self.skip += 1
+            return
+        if self.skip:
+            return
+        if tag in self.BREAK:
+            self._flush()
+        if tag in self.HEAD:
+            self.hbuf = []
+
+    def handle_endtag(self, tag):
+        if tag in self.SKIP:
+            self.skip = max(0, self.skip - 1)
+            return
+        if self.skip:
+            return
+        if tag in ("td", "th"):
+            self.buf.append(" | ")
+        if tag in self.HEAD and self.hbuf is not None:
+            h = re.sub(r"\s+", " ", "".join(self.hbuf)).strip()
+            self.hbuf = None
+            if h:
+                self.heads.append(h)
+                self.hcur = len(self.heads) - 1
+        if tag in self.BREAK:
+            self._flush()
+
+    def handle_data(self, data):
+        if self.skip:
+            return
+        self.buf.append(data)
+        if self.hbuf is not None:
+            self.hbuf.append(data)
+
+
+SEARCH = {}
+
+
+def extract_passages(body):
+    p = _Passages()
+    p.feed(body)
+    p.close()
+    p._flush()
+    return {"h": p.heads, "x": p.out}
+
+
 def estimate_minutes(text):
     t = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", text, flags=re.S | re.I)
     t = html.unescape(re.sub(r"<[^>]+>", " ", t))
@@ -316,6 +414,25 @@ def end_card(page):
 
 # ---------------------------------------------------------------- สร้างหน้าอ่าน
 
+NOTE_LABEL = {"old": "แผนเดิม", "latest": "ฉบับล่าสุด", "info": "หมายเหตุ"}
+
+
+def note_html(page):
+    """ป้ายสถานะที่หัวหน้า (เฉพาะชุดส่วนตัว เพราะลิงก์ไปหน้า private ไม่มีในชุดสาธารณะ)"""
+    n = page.get("note")
+    if not (PRIVATE and n):
+        return ""
+    kind = n.get("kind", "info")
+    links = " · ".join(
+        f'<a href="../{esc(s)}/">{esc(page_by_slug[s]["title"])}</a>' for s in n.get("see", []) if s in page_by_slug
+    )
+    links = f" ดูต่อที่ {links}" if links else ""
+    return (
+        f'<aside class="emc-note emc-note-{esc(kind)}" role="note">'
+        f'<b>{NOTE_LABEL.get(kind, "หมายเหตุ")}</b>{esc(n["text"])}{links}</aside>'
+    )
+
+
 def build_page(page):
     slug = page["slug"]
     cfg = APP_CFG["pages"].get(slug, {})
@@ -323,6 +440,7 @@ def build_page(page):
     raw = (WEB / page["src"]).read_text(encoding="utf-8")
     mins = estimate_minutes(raw)
     head, body_attrs, body = split_document(raw, slug)
+    SEARCH[slug] = extract_passages(body)
     head = transform_text(clean_head(head), k0)
     body = transform_text(clean_head(body), k0)  # เอกสารที่ห่อโดย artifact อาจมี <link> และ <title> อยู่ใน body
 
@@ -351,6 +469,7 @@ def build_page(page):
 </head>
 <body{body_attrs}>
 {chrome_html(page, base)}
+{note_html(page)}
 {body}
 {end_card(page)}
 <script type="application/json" id="emc-meta">{meta_json}</script>
@@ -457,6 +576,10 @@ for p in pages:
 
 (OUT / "index.html").write_text(library_html(minutes), encoding="utf-8")
 
+# ดัชนีค้นหาข้ามหน้า: ย่อหน้าและหัวข้อของทุกหน้า (โหลดตอนผู้ใช้เริ่มค้นหาเท่านั้น และอยู่ในแคชออฟไลน์)
+search_index = {"b": BUILD, "p": [{"s": p["slug"], **SEARCH[p["slug"]]} for p in pages]}
+(OUT / "assets" / "search.json").write_text(json.dumps(search_index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
 manifest = {
     "id": "./",
     "name": APP["title"],
@@ -481,7 +604,7 @@ manifest = {
     '<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
     '<meta name="robots" content="noindex"><title>ไม่พบหน้านี้</title>'
     '<style>body{font:17px/1.7 system-ui,sans-serif;margin:0;padding:64px 20px;max-width:560px;margin-inline:auto}'
-    f'a{{color:#a4501a}}</style></head><body><h1>ไม่พบหน้านี้</h1><p><a href="{APP_CFG["app"].get("path", "/")}">กลับไปที่แอป</a></p></body></html>',
+    f'a{{color:#a4501a}}</style></head><body><h1>ไม่พบหน้านี้</h1><p><a href="{"./" if PRIVATE else APP_CFG["app"].get("path", "/")}">กลับไปที่แอป</a></p></body></html>',
     encoding="utf-8",
 )
 
@@ -500,4 +623,4 @@ sw = sw.replace("{{BUILD}}", BUILD).replace("{{PRECACHE}}", json.dumps(pre, inde
 
 total = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
 cached = sum((OUT / u[2:]).stat().st_size if not u.endswith("/") else (OUT / u[2:] / "index.html").stat().st_size for u in pre if u != "./") + (OUT / "index.html").stat().st_size
-print(f"\nรุ่น {BUILD}  สร้างเสร็จ: {len(pages)} หน้า -> docs/  รวม {total // 1024} KB  แคชออฟไลน์ {cached // 1024} KB ({len(pre)} ไฟล์)")
+print(f"\nรุ่น {BUILD}  สร้างเสร็จ: {len(pages)} หน้า -> {OUT.name}/  รวม {total // 1024} KB  แคชออฟไลน์ {cached // 1024} KB ({len(pre)} ไฟล์)")

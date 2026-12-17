@@ -121,7 +121,25 @@ html.emc .emc-bar [hidden] { display: none !important; }
 .emc-lib { display: block; margin: 10px 0 0; padding: 14px; text-align: center; color: var(--emc-accent); text-decoration: none; font: 600 16px/1.4 var(--emc-ui); -webkit-tap-highlight-color: transparent; }
 .emc-next:focus-visible, .emc-lib:focus-visible, .emc-back:focus-visible { outline: 2px solid var(--emc-accent); outline-offset: 3px; }
 
+/* ---------- ป้ายสถานะที่หัวหน้า (เฉพาะชุดส่วนตัว: แผนเดิม / ฉบับล่าสุด) ---------- */
+.emc-note {
+  box-sizing: border-box; max-width: 720px; margin: 12px auto 4px; padding: 12px 16px;
+  border: 1px solid var(--emc-line); border-left-width: 5px; border-radius: 12px; background: var(--emc-surface);
+  color: var(--emc-ink-2); font: 500 calc(15px * var(--emc-user, 1))/1.7 var(--emc-ui); letter-spacing: 0;
+}
+.emc-note b { margin-right: 6px; color: var(--emc-ink); font-weight: 700; }
+.emc-note a { color: var(--emc-accent); text-decoration: underline; }
+.emc-note-old { border-left-color: var(--emc-accent); }
+.emc-note-latest { border-left-color: var(--emc-good); }
+.emc-note-info { border-left-color: var(--emc-muted); }
+@media print { .emc-note { display: none !important; } }
+
 @media (prefers-reduced-motion: reduce) {
   .emc-bar, .emc-title, .emc-chip, .emc-twrap::after { transition: none; }
 }
 @media print { .emc-bar, .emc-status, .emc-progress, .emc-chip, .emc-expand, .emc-end { display: none !important; } }
+
+/* ---------- ตำแหน่งที่ค้นเจอ ---------- */
+html.emc .emc-hit { outline: 2px solid var(--emc-accent); outline-offset: 4px; border-radius: 4px; background: rgba(217, 128, 63, 0.1); }
+html.emc mark.emc-mark { padding: 0 2px; border-radius: 3px; background: rgba(217, 128, 63, 0.38); color: inherit; }
+@media print { html.emc .emc-hit { outline: none; background: none; } html.emc mark.emc-mark { background: none; } }

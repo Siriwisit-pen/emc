@@ -35,8 +35,10 @@
 
   <div class="search" role="search">
     <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
-    <input id="q" type="search" placeholder="ค้นหาชื่อเรื่องหรือคำสำคัญ" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="ค้นหาในทุกหน้า">
+    <input id="q" type="search" placeholder="ค้นหาในเนื้อหาทุกหน้า" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="ค้นหาในทุกหน้า">
   </div>
+
+  <div class="hits" id="hits" hidden aria-live="polite"></div>
 
   <main>
 {{SECTIONS}}

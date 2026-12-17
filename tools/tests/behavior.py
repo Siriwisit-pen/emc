@@ -4,6 +4,7 @@
 พิมพ์ PASS/FAIL ทีละข้อ
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -11,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cdp import Chrome  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
-BASE = "http://127.0.0.1:8767/"
+BASE = os.environ.get("EMC_BASE", "http://127.0.0.1:8767/")  # ชุดสาธารณะทดสอบด้วย EMC_BASE=http://127.0.0.1:8768/
 OUT = Path(__file__).resolve().parents[2] / "shots"
 OUT.mkdir(exist_ok=True)
 results = []
@@ -26,6 +27,9 @@ with Chrome() as c:
     c.phone()
     c.goto(BASE)
     c.js("localStorage.clear()")
+    # หน้าสุดท้ายในคลัง: ชุดสาธารณะคือ thesis-topic ชุดส่วนตัวเป็นหน้าอื่น ทดสอบจึงอ่านจากหน้าคลังจริง
+    PAGE = c.js("[...document.querySelectorAll('.row')].pop().getAttribute('data-slug')")
+    PAGE_T = c.js("[...document.querySelectorAll('.row')].pop().querySelector('.row-t').textContent.trim()")
 
     # ---------- 1. การตั้งค่า ----------
     c.goto(BASE + "p/thesis-topic/", settle=1.5)
@@ -51,14 +55,14 @@ with Chrome() as c:
     c.js("EMC_COMMON.setSettings({size: 1, font: 'looped', theme: 'auto'})")
 
     # ---------- 2. จำตำแหน่งที่อ่านค้าง ----------
-    c.goto(BASE + "p/thesis-topic/", settle=1.5)
-    c.js("window.scrollTo(0, 3400)")
+    c.goto(BASE + f"p/{PAGE}/", settle=1.5)
+    c.js("window.scrollTo(0, Math.round(0.4 * (document.documentElement.scrollHeight - window.innerHeight)))")
     c.sleep(1.6)
-    rec = c.js("JSON.parse(localStorage.getItem('emc:pos:thesis-topic'))")
+    rec = c.js(f"JSON.parse(localStorage.getItem('emc:pos:{PAGE}'))")
     check("ตำแหน่ง: บันทึกความคืบหน้า", rec and 0.1 < rec["p"] < 0.6 and rec["ch"], json.dumps(rec, ensure_ascii=False))
-    check("ตำแหน่ง: บันทึกหน้าล่าสุด", c.js("JSON.parse(localStorage.getItem('emc:last'))") == "thesis-topic")
+    check("ตำแหน่ง: บันทึกหน้าล่าสุด", c.js("JSON.parse(localStorage.getItem('emc:last'))") == PAGE)
     y_before = c.js("window.pageYOffset")
-    c.goto(BASE + "p/thesis-topic/", settle=2.6)
+    c.goto(BASE + f"p/{PAGE}/", settle=2.6)
     y_after = c.js("window.pageYOffset")
     check("ตำแหน่ง: กลับมาที่เดิมหลังโหลดใหม่", abs(y_after - y_before) < 40, f"{y_before} -> {y_after}")
     toast = c.js("(document.querySelector('.emc-toast') || {}).textContent || ''")
@@ -71,22 +75,22 @@ with Chrome() as c:
         " t: document.querySelector('.cont-t').textContent, c: document.querySelector('.cont-c').textContent,"
         " m: document.querySelector('.cont-m').textContent, href: document.getElementById('continue').getAttribute('href')})"
     )
-    check("คลัง: การ์ดอ่านต่อขึ้นถูกหน้า", not cont["hidden"] and cont["k"] == "อ่านต่อ" and "ทริคหักล้าง" in cont["t"] and cont["href"] == "p/thesis-topic/", json.dumps(cont, ensure_ascii=False))
+    check("คลัง: การ์ดอ่านต่อขึ้นถูกหน้า", not cont["hidden"] and cont["k"] == "อ่านต่อ" and PAGE_T in cont["t"] and cont["href"] == f"p/{PAGE}/", json.dumps(cont, ensure_ascii=False))
     check("คลัง: บอกบทและเวลาที่เหลือ", "บทที่" in cont["c"] and "เหลือราว" in cont["m"], cont["c"] + " | " + cont["m"])
-    ring = c.js("(() => { const r = document.querySelector('.row[data-slug=thesis-topic]'); return {prog: r.classList.contains('is-progress'), dash: r.querySelector('.fg').style.strokeDasharray}; })()")
+    ring = c.js(f"(() => {{ const r = document.querySelector('.row[data-slug={PAGE}]'); return {{prog: r.classList.contains('is-progress'), dash: r.querySelector('.fg').style.strokeDasharray}}; }})()")
     check("คลัง: วงแหวนความคืบหน้าของแถวนั้น", ring["prog"] and not ring["dash"].startswith("0 "), json.dumps(ring))
     c.shot(OUT / "b-library-continue.png")
 
     # ---------- 4. อ่านจบ ----------
-    c.goto(BASE + "p/thesis-topic/", settle=2.2)
+    c.goto(BASE + f"p/{PAGE}/", settle=2.2)
     c.js("window.scrollTo(0, document.documentElement.scrollHeight)")
     c.sleep(1.6)
-    check("อ่านจบ: ทำเครื่องหมายว่าอ่านแล้ว", c.js("JSON.parse(localStorage.getItem('emc:read:thesis-topic'))") == 1)
+    check("อ่านจบ: ทำเครื่องหมายว่าอ่านแล้ว", c.js(f"JSON.parse(localStorage.getItem('emc:read:{PAGE}'))") == 1)
     c.shot(OUT / "b-end-card.png")
     end = c.js("({k: document.querySelector('.emc-end-k').textContent, next: !!document.querySelector('.emc-next'), lib: document.querySelector('.emc-lib').getAttribute('href')})")
     check("อ่านจบ: หน้าสุดท้ายไม่มีการ์ดถัดไป มีลิงก์กลับคลัง", end["next"] is False and end["lib"] == "../../" and "ครบ" in end["k"], json.dumps(end, ensure_ascii=False))
     c.goto(BASE, settle=1.2)
-    check("อ่านจบ: หน้าคลังขึ้นเครื่องหมายถูก", c.js("document.querySelector('.row[data-slug=thesis-topic]').classList.contains('is-read')"))
+    check("อ่านจบ: หน้าคลังขึ้นเครื่องหมายถูก", c.js(f"document.querySelector('.row[data-slug={PAGE}]').classList.contains('is-read')"))
 
     # ---------- 5. สารบัญ ----------
     c.js("localStorage.clear()")
@@ -113,6 +117,24 @@ with Chrome() as c:
     c.sleep(1.5)
     check("ปุ่มกลับ: กลับหน้าคลัง", c.js("location.pathname") == "/", c.js("location.pathname"))
 
+    # ---------- 6b. ค้นหาในเนื้อหาทุกหน้า ----------
+    c.js("localStorage.clear()")
+    c.goto(BASE, settle=1.2)
+    c.js("(() => { const q = document.getElementById('q'); q.value = 'dv/dt'; q.dispatchEvent(new Event('input', {bubbles: true})); })()")
+    c.sleep(2.2)
+    hits = c.js("({hidden: document.getElementById('hits').hidden, groups: document.querySelectorAll('.hit-grp').length, marks: document.querySelectorAll('.hit-s mark').length, href: (document.querySelector('a.hit') || {}).href || ''})")
+    check("ค้นหา: พบในเนื้อหาหลายหน้าและขีดคำที่ตรง", not hits["hidden"] and hits["groups"] >= 2 and hits["marks"] >= 2, json.dumps(hits, ensure_ascii=False))
+    c.js("(() => { const q = document.getElementById('q'); q.value = 'zzqxjv'; q.dispatchEvent(new Event('input', {bubbles: true})); })()")
+    c.sleep(1.0)
+    check("ค้นหา: คำที่ไม่มีอยู่ซ่อนผลและขึ้นข้อความว่าไม่พบ", c.js("document.getElementById('hits').hidden && document.getElementById('empty').classList.contains('show')"))
+    c.js("(() => { const q = document.getElementById('q'); q.value = 'dv/dt'; q.dispatchEvent(new Event('input', {bubbles: true})); })()")
+    c.sleep(1.2)
+    c.js("document.querySelector('a.hit').click()")
+    c.sleep(3.0)
+    jump = c.js("({search: location.search, hit: !!document.querySelector('.emc-hit'), y: Math.round(window.pageYOffset), toast: (document.querySelector('.emc-toast') || {}).textContent || ''})")
+    check("ค้นหา: กดผลแล้วเปิดหน้าที่ถูกและเลื่อนไปยังตำแหน่งพร้อมกรอบเน้น", "q=" in jump["search"] and jump["hit"] and jump["y"] > 0 and "พบ" in jump["toast"], json.dumps(jump, ensure_ascii=False))
+    c.shot(OUT / "b-search-jump.png")
+
     # ---------- 7. ออฟไลน์ ----------
     c.goto(BASE, settle=3.5)
     caches = c.js(
@@ -121,10 +143,11 @@ with Chrome() as c:
     )
     reg = c.js("(async () => { const r = await navigator.serviceWorker.getRegistration(); return r ? {scope: r.scope, active: !!r.active} : null; })()", wait=True)
     check("ออฟไลน์: service worker ทำงาน", reg and reg["active"], json.dumps(reg))
-    check("ออฟไลน์: แคชครบทุกไฟล์ (37)", len(caches) == 1 and list(caches.values())[0] == 37, json.dumps(caches))
+    n_pre = c.js("fetch('sw.js').then(r => r.text()).then(s => JSON.parse(s.match(/const PRECACHE = (\\[[\\s\\S]*?\\]);/)[1]).length)", wait=True)
+    check(f"ออฟไลน์: แคชครบทุกไฟล์ ({n_pre})", len(caches) == 1 and list(caches.values())[0] == n_pre, json.dumps(caches))
     c.goto(BASE, settle=1.0)
     c.offline(True)
-    for path in ["", "p/thesis-topic/", "p/emi-emc-study-guide/", "p/emi-explainer/"]:
+    for path in ["", f"p/{PAGE}/", "p/emi-emc-study-guide/", "p/emi-explainer/"]:
         c.goto(BASE + path, settle=1.6)
         info = c.js("({title: document.title, fonts: [...document.fonts].filter(f => f.status === 'loaded').length, h: document.documentElement.scrollHeight})")
         check(f"ออฟไลน์: เปิด /{path} ได้ พร้อมฟอนต์", bool(info["title"]) and info["fonts"] > 3 and info["h"] > 500, json.dumps(info, ensure_ascii=False))

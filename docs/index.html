@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="EMC">
 <meta name="theme-color" content="#151b20">
-<meta name="emc-build" content="13eb4ae6|2026-09-21">
+<meta name="emc-build" content="0b9f2cfe|2026-12-17">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
@@ -56,8 +56,10 @@
 
   <div class="search" role="search">
     <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
-    <input id="q" type="search" placeholder="ค้นหาชื่อเรื่องหรือคำสำคัญ" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="ค้นหาในทุกหน้า">
+    <input id="q" type="search" placeholder="ค้นหาในเนื้อหาทุกหน้า" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="ค้นหาในทุกหน้า">
   </div>
+
+  <div class="hits" id="hits" hidden aria-live="polite"></div>
 
   <main>
   <section class="cat" id="cat-basics">
@@ -78,7 +80,7 @@
     <p class="empty" id="empty">ไม่พบหน้าที่ตรงกับคำค้น ลองใช้คำสั้นลง หรือค้นเป็นภาษาอังกฤษ</p>
   </main>
 
-  <footer class="lib-foot">5 หน้า · รุ่น 13eb4ae6 · 21 ก.ย. 2026 · <a href="https://github.com/Siriwisit-pen/emc">GitHub</a></footer>
+  <footer class="lib-foot">5 หน้า · รุ่น 0b9f2cfe · 17 ธ.ค. 2026 · <a href="https://github.com/Siriwisit-pen/emc">GitHub</a></footer>
 </div>
 
 <script type="application/json" id="emc-data">{"pages": [{"slug": "emi-explainer", "title": "EMI Noise ใน Switching Power Supply", "desc": "เลือกโหมด Common-Mode หรือ Differential-Mode แล้วไล่ดูทีละแท็บ วงจรจะไฮไลต์จุดที่เกิด noise และจุดที่หักล้างได้", "mins": 2, "href": "p/emi-explainer/"}, {"slug": "emi-emc-study-guide", "title": "คู่มือ EMI/EMC ตัวแปลงไฟฟ้ากำลัง", "desc": "ตั้งแต่ EMI คืออะไร ทำไมสวิตช์เร็วทำให้แย่ลง มาตรฐานและการวัด ไปจนถึงการสร้างแบบจำลองและวิธีลดแบบคลาสสิก", "mins": 88, "href": "p/emi-emc-study-guide/"}, {"slug": "cm-noise-field-guide", "title": "CM Noise Field Guide", "desc": "Common-mode noise ทั้งระบบ: เกิดอย่างไร 4 กลุ่มเทคนิคที่ใช้ลด ต้นทุนเทียบประสิทธิภาพของ 14 เทคนิคย่อย และ 23 ปีของการพัฒนา", "mins": 5, "href": "p/cm-noise-field-guide/"}, {"slug": "si-sic-gan", "title": "Si · SiC · GaN", "desc": "เทียบสมบัติวัสดุและค่าปรสิตของสารกึ่งตัวนำกำลังสามชนิด อ้างอิงเฉพาะตัวเลขที่ปรากฏในเอกสารวิจัย", "mins": 23, "href": "p/si-sic-gan/"}, {"slug": "thesis-topic", "title": "ทริคหักล้าง EMI กับ GaN", "desc": "ทริคหักล้างสัญญาณรบกวนในหม้อแปลงจะยังใช้ได้ไหมเมื่อสวิตช์เร็วขึ้น และจะวัดคำตอบอย่างไร", "mins": 6, "href": "p/thesis-topic/"}]}</script>

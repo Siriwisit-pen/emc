@@ -1,6 +1,6 @@
 /* EMC service worker — สร้างโดย build.py อย่าแก้ไฟล์นี้ด้วยมือ
    แคชทุกหน้าไว้ล่วงหน้า เปิดออฟไลน์ได้ และอัปเดตเมื่อผู้ใช้แตะ "อัปเดต" เท่านั้น */
-const VERSION = 'emc-13eb4ae6';
+const VERSION = 'emc-0b9f2cfe';
 const PRECACHE = [
   "./",
   "./p/emi-explainer/",
@@ -15,6 +15,7 @@ const PRECACHE = [
   "./assets/fonts.css",
   "./assets/reader.css",
   "./assets/reader.js",
+  "./assets/search.json",
   "./manifest.webmanifest",
   "./fonts/ibm-plex-mono-latin-400.woff2",
   "./fonts/ibm-plex-mono-latin-500.woff2",

@@ -3,3 +3,7 @@ __pycache__/
 
 # ภาพหน้าจอจากชุดทดสอบ สร้างใหม่ได้เสมอ
 shots/
+
+# ชุดส่วนตัว (python build.py --private) ไม่ขึ้น GitHub
+docs-private/
+app.private.json

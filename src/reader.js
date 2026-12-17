@@ -103,10 +103,84 @@
     if (d.readyState === 'complete') afterLoad(); else w.addEventListener('load', afterLoad);
   }
 
+  /* ---------- กระโดดไปตำแหน่งที่ค้นเจอจากหน้าคลัง (?q=คำค้น&c=ข้อความรอบคำ) ---------- */
+  var hitList = [], hitCur = -1, hitToks = [], hitQ = '';
+  function normQ(s) { return String(s).toLowerCase().replace(/_/g, '').replace(/\s+/g, ' ').trim(); }
+  function urlParam(name) {
+    var m = new RegExp('[?&]' + name + '=([^&]*)').exec(w.location.search);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return ''; }
+  }
+  function escRe(c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function collectHits() {
+    var cands = d.body.querySelectorAll('p,li,dt,dd,h1,h2,h3,h4,h5,h6,figcaption,pre,tr,blockquote,summary,td,th,div,span');
+    var hits = [];
+    for (var i = 0; i < cands.length; i++) {
+      var e = cands[i], ok = true;
+      if (e.closest('.emc-bar, .emc-sheet, .emc-end, .emc-note, .emc-toast, .emc-full')) continue;
+      var n = normQ(e.textContent);
+      for (var k = 0; k < hitToks.length; k++) { if (n.indexOf(hitToks[k]) === -1) { ok = false; break; } }
+      if (!ok || !e.getClientRects().length) continue;
+      while (hits.length && hits[hits.length - 1].el.contains(e)) hits.pop();
+      hits.push({ el: e, n: n });
+    }
+    return hits;
+  }
+  function clearHit() {
+    Array.prototype.forEach.call(d.querySelectorAll('.emc-hit'), function (e) { e.classList.remove('emc-hit'); });
+    Array.prototype.forEach.call(d.querySelectorAll('mark.emc-mark'), function (m) {
+      var p = m.parentNode; if (!p) return;
+      p.replaceChild(d.createTextNode(m.textContent), m); p.normalize();
+    });
+  }
+  function markIn(node) {
+    var re = new RegExp('(' + hitToks.map(function (t) { return t.split('').map(escRe).join('_?'); }).join('|') + ')', 'gi');
+    var walker = d.createTreeWalker(node, 4, null, false), nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function (tn) {
+      var s = tn.nodeValue; re.lastIndex = 0;
+      if (!re.test(s)) return;
+      re.lastIndex = 0;
+      var frag = d.createDocumentFragment(), last = 0, m;
+      while ((m = re.exec(s))) {
+        if (m[0].length === 0) { re.lastIndex++; continue; }
+        if (m.index > last) frag.appendChild(d.createTextNode(s.slice(last, m.index)));
+        var mk = el('mark', 'emc-mark'); mk.textContent = m[0]; frag.appendChild(mk);
+        last = m.index + m[0].length;
+      }
+      if (last < s.length) frag.appendChild(d.createTextNode(s.slice(last)));
+      tn.parentNode.replaceChild(frag, tn);
+    });
+  }
+  function showHit(i) {
+    if (!hitList.length) return;
+    clearHit();
+    hitCur = (i + hitList.length) % hitList.length;
+    var node = hitList[hitCur].el;
+    node.classList.add('emc-hit');
+    markIn(node);
+    var y = node.getBoundingClientRect().top + (w.pageYOffset || 0) - (barBottom() + 28);
+    w.scrollTo(0, Math.max(0, Math.round(y)));
+    C.toast('พบ “' + hitQ + '” ตำแหน่งที่ ' + (hitCur + 1) + ' จาก ' + hitList.length,
+      hitList.length > 1 ? 'ถัดไป' : null, function () { showHit(hitCur + 1); }, 7000);
+  }
+  function jumpToHit() {
+    hitQ = urlParam('q');
+    hitToks = normQ(hitQ).split(' ').filter(Boolean);
+    if (!hitToks.length) return false;
+    hitList = collectHits();
+    if (!hitList.length) { C.toast('ไม่พบคำว่า “' + hitQ + '” ในหน้านี้'); return true; }
+    var ctx = normQ(urlParam('c')), start = 0;
+    if (ctx) { for (var i = 0; i < hitList.length; i++) { if (hitList[i].n.indexOf(ctx) !== -1) { start = i; break; } } }
+    showHit(start);
+    return true;
+  }
+
   function restore() {
     var rec = store.get('emc:pos:' + META.slug, null);
     store.set('emc:last', META.slug);
     function done() { setTimeout(function () { restoring = false; armed = true; update(); }, 500); }
+    if (/[?&]q=/.test(w.location.search) && jumpToHit()) { done(); return; }
     if (w.location.hash || !rec || rec.p < 0.015 || rec.p >= 0.97) { done(); return; }
     var hd = (rec.hi >= 0 && headings[rec.hi] && headings[rec.hi].text === rec.ch) ? headings[rec.hi] : null;
     var target = hd
